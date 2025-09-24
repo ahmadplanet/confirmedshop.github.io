@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Your Product</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold text-center mb-6">Order Your Product</h1>
+        <p class="text-center mb-4">Describe your product, enter your details, and pay securely via Stripe.</p>
+        
+        <form id="order-form" action="https://formspree.io/f/xjkakvak" method="POST" class="bg-white p-6 rounded-lg shadow-md">
+            <div class="mb-4">
+                <label for="product" class="block text-sm font-medium text-gray-700">Product Description</label>
+                <textarea id="product" name="product" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md" rows="3" placeholder="E.g., Eco-Friendly Water Bottle, Blue, 500ml + 4 digit code"></textarea>
+            </div>
+            <div class="mb-4">
+                <label for="name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                <input type="text" id="name" name="name" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+            </div>
+            <div class="mb-4">
+                <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+                <input type="email" id="email" name="email" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+            </div>
+            <div class="mb-4">
+                <label for="country" class="block text-sm font-medium text-gray-700">Country</label>
+                <input type="text" id="country" name="country" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md" value="Canada">
+            </div>
+            <div class="mb-4">
+                <label for="city" class="block text-sm font-medium text-gray-700">City</label>
+                <input type="text" id="city" name="city" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+            </div>
+            <div class="mb-4">
+                <label for="street" class="block text-sm font-medium text-gray-700">Street Number and Street</label>
+                <input type="text" id="street" name="street" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md" placeholder="E.g., 123 Main St">
+            </div>
+            <div class="mb-4">
+                <label for="postal" class="block text-sm font-medium text-gray-700">Postal Code</label>
+                <input type="text" id="postal" name="postal" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md" placeholder="E.g., A1B 2C3">
+            </div>
+            <div class="mb-4">
+                <label for="phone" class="block text-sm font-medium text-gray-700">Phone Number (Optional)</label>
+                <input type="tel" id="phone" name="phone" class="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+            </div>
+            <div class="mb-4 text-center">
+                <p class="text-sm text-gray-600 mb-2">After submitting, complete your payment below:</p>
+                <button id="checkout-button" type="button" class="w-full bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700">Pay with Stripe</button>
+            </div>
+            <button type="submit" class="w-full bg-green-600 text-white p-2 rounded-md hover:bg-green-700">Submit Order Details</button>
+        </form>
+        <div class="text-center mt-6">
+            <img src="https://stripe.com/img/v3/payments/checkout/stripe_badge.png" alt="Secured by Stripe" class="mx-auto h-8">
+            <p class="text-sm text-gray-600 mt-2">Secured by Stripe</p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Stripe with your public key
+        const stripe = Stripe('pk_test_51SAzBxIWT78kFPrJ7LMlhD74nokNLK1t2xeQlBAdCZHvNLCeLmRMOFVHvQchoudaecnkTFqM9tat30iDv9tdjVwt00mNNOzfp1');
+
+        document.getElementById('checkout-button').addEventListener('click', function () {
+            const product = document.getElementById('product').value;
+
+            if (!product) {
+                alert('Please describe the product you want');
+                return;
+            }
+
+            // Use a default Price ID; manually match product description to price in Stripe Dashboard
+            const priceId = 'price_your_default_price_id'; // Replace with your default Stripe Price ID
+
+            // Redirect to Stripe Checkout
+            stripe.redirectToCheckout({
+                lineItems: [{ price: priceId, quantity: 1 }],
+                mode: 'payment',
+                successUrl: 'https://yoursite.wordpress.com/success',
+                cancelUrl: 'https://yoursite.wordpress.com/order',
+                clientReferenceId: document.getElementById('email').value, // Track customer email
+            }).then(function (result) {
+                if (result.error) {
+                    alert(result.error.message);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
